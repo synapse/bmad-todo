@@ -1,0 +1,36 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: ["node", "dist/index.js"]
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - HOST=0.0.0.0
+      - DB_PATH=/app/data/todos.db
+      - CORS_ORIGIN=http://localhost:5173
+    volumes:
+      - todo-data:/app/data
+    networks:
+      - todo-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - todo-net
+
+volumes:
+  todo-data:
+
+networks:
+  todo-net:
+    driver: bridge
